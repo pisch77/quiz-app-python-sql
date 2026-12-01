@@ -1,8 +1,8 @@
 import sqlite3
 
-# definiera länken och pekaren
-
 def get_connection():
+
+    # definiera länken och pekaren
     connection = sqlite3.connect('quizdata.db')
     cursor = connection.cursor()
     cursor.execute("PRAGMA foreign_keys = ON")
@@ -28,29 +28,40 @@ def create_tables(connection):
 def seed_data(connection):
     cursor = connection.cursor()
 
-    questions_list = [
-        ("När släpptes Star Wars: Revenge of the Sith?",),
-        ("Vad blir 7 * 7?",),
-        ("Vilket är världens största djur?",)
+    # skapa lista med frågor och svar där varje frågenummer har 4 egna alternativ som svar
+
+    quiz_data = [
+        ("När släpptes Star Wars: Revenge of the Sith?", [
+            ("a) 2000", 0,),
+            ("b) 1987", 0,),
+            ("c) 2005", 1,),
+            ("d) 2015", 0,),
+        ]),
+        ("Vad blir 7 * 7?", [
+            ("a) 49", 0,),
+            ("b) 77", 1,),
+            ("c) 63", 0,),
+            ("d) 41", 0,),
+        ]),
+        ("Vilket är världens största djur?", [
+            ("a) Myra", 0,),
+            ("b) Blåval", 1,),
+            ("c) Elefant", 0,),
+            ("d) Giraff", 0,),
+        ]),
     ]
 
-    answers_list = [
-        (1, "a) 2000", 0,),
-        (1, "b) 1987", 0,),
-        (1, "c) 2005", 1,),
-        (1, "d) 2015", 0,),
-        (2, "a) 49", 0,),
-        (2, "b) 77", 1,),
-        (2, "c) 63", 0,),
-        (2, "d) 41", 0,),
-        (3, "a) Myra", 0,),
-        (3, "b) Blåval", 1,),
-        (3, "c) Elefant", 0,),
-        (3, "d) Giraff", 0,)
-    ]
+ 
 
-    cursor.executemany("INSERT INTO questions(q_text) VALUES (?)", questions_list)
-    cursor.executemany("INSERT INTO answers(q_number, a_text, is_correct) VALUES (?, ?, ?)", answers_list)
+    for q_text, answers in quiz_data:
+        cursor.execute("INSERT INTO questions(q_text) VALUES (?)", (q_text,))
+        q_number = cursor.lastrowid
+
+        answers_insert = []
+        for a_text, is_correct in answers:
+            answers_insert.append((q_number, a_text, is_correct))
+        cursor.executemany("INSERT INTO answers(q_number, a_text, is_correct) VALUES (?, ?, ?)", answers_insert)
+
 
     connection.commit()
 
